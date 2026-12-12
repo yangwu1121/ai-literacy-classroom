@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 素养课堂 · V2 童话版原型</title>
+<style>
+/* ================= 主题变量 ================= */
+body{--bg:#F5F8FC;--card:#fff;--ink:#20344A;--muted:#7E93A8;--line:#DCE6F0;--accent:#2F6FB3;--accent2:#F0A23C;--nav:#0F2B46;--navink:#CFE0EF;--navact:#24537D;--radius:16px;--shadow:0 6px 18px rgba(20,50,80,.08);--chip:#EAF2FB;--font:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+body[data-role="student"]{--bg:#EAF7FF;--card:#FFFFFF;--ink:#2B4E68;--muted:#7C9AB0;--line:#D8ECF8;--accent:#F09F3C;--accent2:#58B77B;--nav:#FFFFFF;--navink:#3B6E93;--navact:#FFE7C2;--radius:22px;--shadow:0 10px 26px rgba(80,150,200,.16);--chip:#FFF3DC}
+body[data-role="teacher"]{--bg:#FFF9F0;--ink:#3A3A34;--muted:#8A8478;--line:#EDE3D4;--accent:#2E8B6F;--accent2:#E09A3A;--nav:#1F5C4A;--navink:#CDE7DD;--navact:#2A7A63;--radius:18px;--shadow:0 6px 18px rgba(90,70,30,.08);--chip:#FAF1E2}
+body[data-role="school"]{--bg:#F3F7FC;--ink:#1E3A56;--muted:#7388A0;--line:#DDE7F2;--accent:#2F6FB3;--accent2:#F0A23C;--nav:#1F4E79;--navink:#D3E4F2;--navact:#2E6DA0;--radius:14px;--shadow:0 6px 18px rgba(30,70,120,.08);--chip:#ECF3FA}
+body[data-role="district"]{--bg:#F4F6FA;--ink:#1A2C42;--muted:#70849B;--line:#DCE3ED;--accent:#3D5A80;--accent2:#C98A3A;--nav:#14263D;--navink:#CBD9E8;--navact:#27446A;--radius:12px;--shadow:0 6px 16px rgba(20,40,70,.10);--chip:#E9EEF5}
+body[data-role="operator"]{--bg:#F2F4F7;--ink:#1B2430;--muted:#77828F;--line:#DFE4EA;--accent:#5A7C9B;--accent2:#E08A3A;--nav:#111827;--navink:#C9D1DA;--navact:#263245;--radius:12px;--shadow:0 6px 16px rgba(10,20,30,.12);--chip:#E9EDF2}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px;min-height:100vh}
+button{font-family:inherit}
+.hidden{display:none!important}
+/* 学生天空装饰 */
+.sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.sky span{position:absolute;font-size:36px;opacity:.45;animation:float 10s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+/* ================= 登录 ================= */
+#login{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;background:linear-gradient(160deg,#EAF7FF 0%,#FFF6E8 55%,#F3F7FC 100%)}
+.portal-brand{text-align:center;margin-bottom:26px}
+.portal-brand h1{margin:0;font-size:30px;color:#2B4E68;letter-spacing:1px}
+.portal-brand p{margin:8px 0 0;color:#7C9AB0;font-size:13px}
+.portals{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;max-width:1040px;width:100%}
+@media(max-width:900px){.portals{grid-template-columns:repeat(2,1fr)}}
+.portal{background:#fff;border-radius:20px;padding:20px 16px;text-align:center;cursor:pointer;border:2px solid transparent;box-shadow:0 10px 24px rgba(80,150,200,.12);transition:transform .15s,box-shadow .15s}
+.portal:hover{transform:translateY(-4px);box-shadow:0 16px 30px rgba(80,150,200,.2)}
+.portal .e{font-size:40px;display:block;margin-bottom:8px}
+.portal b{display:block;font-size:15px;color:#2B4E68;margin-bottom:6px}
+.portal small{display:block;color:#7C9AB0;font-size:12px;line-height:1.6}
+.portal:active{transform:scale(.98)}
+.login-card{background:#fff;border-radius:22px;padding:28px 26px;width:100%;max-width:420px;box-shadow:0 18px 40px rgba(80,150,200,.18)}
+.login-card .role-tag{display:inline-block;padding:5px 14px;border-radius:99px;background:var(--chip);color:var(--accent);font-size:12px;margin-bottom:14px}
+.login-card h2{margin:0 0 6px;font-size:20px;color:var(--ink)}
+.login-card p{margin:0 0 18px;color:var(--muted);font-size:12.5px;line-height:1.7}
+.login-card label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.login-card input{border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14px;width:100%;font-family:inherit}
+.login-card .demo{font-size:11.5px;color:#E09A3A;margin-top:10px}
+.login-card .actions{display:flex;gap:10px;margin-top:18px}
+.btn{border:none;cursor:pointer;background:var(--accent);color:#fff;padding:10px 18px;border-radius:12px;font-size:14px}
+.btn.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+.btn.orange{background:var(--accent2)}
+.btn.small{padding:6px 12px;font-size:12.5px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* ================= 应用布局 ================= */
+#app{display:flex;min-height:100vh;position:relative;z-index:1}
+aside{width:232px;background:var(--nav);padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
+body[data-role="student"] aside{background:linear-gradient(180deg,#FFFFFF 0%,#F3FBFF 60%,#FFF6E8 100%);border-right:2px dashed #D8ECF8}
+.brand{color:var(--navink);font-size:16px;font-weight:700;letter-spacing:.5px}
+body[data-role="student"] .brand{color:#2B4E68}
+.brand small{display:block;font-size:11px;font-weight:400;color:var(--navink);opacity:.75;margin-top:4px}
+body[data-role="student"] .brand small{color:#7C9AB0;opacity:1}
+.mascot-mini{width:56px;height:56px;margin:10px 0 4px;display:block}
+.nav{display:flex;flex-direction:column;gap:4px;margin-top:16px}
+.nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:12px;font-size:13.5px;color:var(--navink);display:flex;gap:9px;align-items:center;transition:background .12s}
+.nav button:hover{background:rgba(255,255,255,.1)}
+body[data-role="student"] .nav button{color:#3B6E93;font-size:14px}
+body[data-role="student"] .nav button:hover{background:#EFF9FF}
+.nav button.active{background:var(--navact);color:#fff}
+body[data-role="student"] .nav button.active{background:var(--navact);color:#2B4E68}
+.sidefoot{margin-top:22px;font-size:11px;color:var(--navink);opacity:.6;line-height:1.7;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
+body[data-role="student"] .sidefoot{color:#7C9AB0;opacity:1;border-top:1px dashed #D8ECF8}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{display:flex;align-items:center;gap:8px;padding:12px 22px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header .spacer{flex:1}
+.who{font-size:12.5px;color:var(--muted)}
+.chip{all:unset;cursor:pointer;font-size:12px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);color:var(--ink);background:var(--card)}
+.chip.hot{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{padding:22px;max-width:1180px;width:100%;margin:0 auto}
+h1{font-size:22px;color:var(--ink);margin:0 0 4px}
+.sub{color:var(--muted);font-size:12.5px;margin-bottom:16px;line-height:1.7}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
+body[data-role="student"] .card{border:2px dashed #E2EFF8}
+.card h3{margin:0 0 12px;font-size:15px;color:var(--ink)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .v{font-size:24px;font-weight:700;color:var(--ink)}
+.kpi .k{font-size:12px;color:var(--muted);margin-top:4px}
+input,textarea,select{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:13.5px;color:var(--ink);width:100%;background:var(--card)}
+textarea{resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink);font-weight:600;background:rgba(128,160,190,.07)}
+.badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;background:var(--chip);color:var(--accent);white-space:nowrap}
+.badge.ok{background:#E6F4EA;color:#1E7B34}
+.badge.warn{background:#FFF4E2;color:#9A6A24}
+.badge.red{background:#FDECEC;color:#B33}
+.badge.tmp{background:#EAE6FF;color:#5B4ECB}
+.hint{font-size:12px;color:var(--muted);line-height:1.7}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.flex1{flex:1}
+.muted{color:var(--muted);font-size:12px}
+/* 学生冒险地图 */
+.quest{margin-top:6px}
+.quest-path{display:flex;gap:8px;flex-wrap:wrap}
+.quest-node{flex:1;min-width:118px;border-radius:18px;padding:12px 10px;text-align:center;border:2px dashed #D8ECF8;background:#fff;cursor:pointer;transition:transform .12s}
+.quest-node:hover{transform:translateY(-2px)}
+.quest-node.done{background:#E7F7EE;border-color:#B6E6C8}
+.quest-node.cur{background:#FFF3DC;border:2px solid #F0A23C}
+.quest-node.locked{opacity:.55}
+.quest-node .q{font-size:20px;display:block;margin-bottom:4px}
+.quest-node b{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+.quest-node small{font-size:11px;color:var(--muted)}
+.stars{letter-spacing:2px;font-size:18px}
+.hero{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#FFFFFF,#FFF6E8);border:2px dashed #F3D9B0;border-radius:22px;padding:18px;margin-bottom:14px}
+.hero .mascot{width:88px;height:88px;flex-shrink:0}
+.bubble{background:#fff;border-radius:16px;padding:12px 16px;position:relative;font-size:14px;line-height:1.7;border:2px solid #F3D9B0}
+.bubble:before{content:"";position:absolute;left:-10px;top:26px;border:9px solid transparent;border-right-color:#F3D9B0}
+.chatbox{height:290px;overflow:auto;border:2px dashed #E2EFF8;border-radius:16px;padding:12px;background:#FBFDFF;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:84%;padding:9px 13px;border-radius:14px;font-size:13px;line-height:1.6;white-space:pre-wrap}
+.msg.user{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg.ai{background:#fff;border:1.5px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.msg-actions{display:flex;gap:8px;margin-top:8px}
+.msg-actions button{all:unset;cursor:pointer;font-size:11px;color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:2px 9px;background:#fff}
+.msg-actions button:hover{background:var(--chip)}
+.flash{animation:flashring 1.2s ease}
+@keyframes flashring{0%{box-shadow:0 0 0 3px #F0A23C}100%{box-shadow:0 0 0 0 transparent}}
+.msg.sys{background:#FFF4E2;color:#8A5A14;align-self:center;font-size:12px;border:1.5px solid #F3D9B0}
+.cand{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.cand img{width:100%;border-radius:14px;border:3px solid transparent;cursor:pointer;display:block}
+.cand img.sel{border-color:var(--accent2)}
+.workcard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.workcard img{width:100%;display:block;aspect-ratio:1/1;object-fit:cover}
+.workcard .txt{padding:10px 12px;font-size:12.5px;line-height:1.6}
+.lockpage{text-align:center;padding:60px 20px}
+.lockpage .big{font-size:54px;margin-bottom:10px}
+.lockpage h2{margin:0 0 8px;color:var(--ink)}
+.lockpage p{margin:0 auto 18px;max-width:520px;color:var(--muted);line-height:1.8;font-size:13px}
+.grantbar{background:#EAE6FF;border:1px dashed #8F7BE8;color:#4B3FA6;border-radius:12px;padding:9px 14px;font-size:12.5px;margin-bottom:14px}
+/* 审批 */
+.req{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
+.req .t{font-weight:700;color:var(--ink);font-size:13.5px}
+.req .d{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6}
+.audit-row{font-size:12px;color:var(--muted);border-bottom:1px dashed var(--line);padding:6px 0}
+</style>
+</head>
+<body data-role="">
+<div class="sky" id="sky"></div>
+
+<!-- 登录 -->
+<div id="login"></div>
+
+<!-- 应用 -->
+<div id="app" class="hidden">
+  <aside id="sidebar"></aside>
+  <div class="main">
+    <header id="topbar"></header>
+    <main id="content"></main>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   基础数据
+   ============================================================ */
+const DB_KEY = 'ai_classroom_fairytale_v2';
+const uid = p => p + Math.random().toString(36).slice(2,8);
+const now = () => Date.now();
+const fmt = ts => { const d=new Date(ts); return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const ACCOUNTS = {
+  student:{name:'李小明',account:'c1-01',pwd:'123456'},
+  teacher:{name:'王老师',account:'teacher01',pwd:'123456'},
+  school:{name:'张校长',account:'admin01',pwd:'123456'},
+  district:{name:'陈老师（区教育局）',account:'district01',pwd:'123456'},
+  operator:{name:'平台运营',account:'ops01',pwd:'123456'}
+};
+const ROLES = {
+  student:{label:'学生',e:'🧒',desc:'童话森林课堂<br>冒险式学习 · 小智陪伴'},
+  teacher:{label:'教师',e:'👩‍🏫',desc:'温暖工作台<br>备课 · 上课 · 批阅'},
+  school:{label:'校端',e:'🏫',desc:'校园数据塔<br>开课 · 培训 · 汇报'},
+  district:{label:'局端',e:'🗺️',desc:'全区星图<br>试点校汇总与导出'},
+  operator:{label:'运营',e:'⚙️',desc:'控制中枢<br>内容 · 审核 · 租户'}
+};
+const PERM = {
+  student:['home','lessons','lesson','wall','me'],
+  teacher:['workbench','start','review','classes','data','training','approvals'],
+  school:['overview','classes','import','schedule','train','approvals','auditlog'],
+  district:['doverview','dexport','approvals','auditlog'],
+  operator:['courses','reviewqueue','tenants','approvals','auditlog']
+};
+const PAGE_OWNER = {home:'student',lessons:'student',lesson:'student',wall:'student',me:'student',
+  workbench:'teacher',start:'teacher',review:'teacher',data:'teacher',training:'teacher',
+  overview:'school',import:'school',schedule:'school',train:'school',
+  doverview:'district',dexport:'district',
+  courses:'operator',reviewqueue:'operator',tenants:'operator',
+  approvals:null,auditlog:null};
+const NAV = {
+  student:[['home','🏠','冒险岛'],['lessons','📘','我的课程'],['wall','🖼','作品森林'],['me','🌱','成长树']],
+  teacher:[['workbench','🧭','工作台'],['start','▶️','发起课堂'],['review','✍️','批阅中心'],['classes','👥','班级'],['data','📊','数据'],['training','🎓','培训'],['approvals','🔔','审批中心']],
+  school:[['overview','🏫','学校概览'],['classes','👥','班级'],['import','📥','师生导入'],['schedule','🗓','排课'],['train','🎓','培训档案'],['approvals','🔔','审批中心'],['auditlog','📜','审计日志']],
+  district:[['doverview','🗺','全区校情'],['dexport','📤','报表导出'],['approvals','🔔','审批中心'],['auditlog','📜','审计日志']],
+  operator:[['courses','📚','课程内容'],['reviewqueue','🛡','审核队列'],['tenants','🏢','租户'],['approvals','🔔','审批中心'],['auditlog','📜','审计日志']]
+};
+const DEFAULT_PAGE = {student:'home',teacher:'workbench',school:'overview',district:'doverview',operator:'courses'};
+
+function seed(){
+  const names=['李小明','王雨桐','陈嘉豪','刘思远','赵一诺','周子涵','吴梓萱','郑浩然'];
+  const students=names.map((n,i)=>({id:'s'+(i+1),name:n,classId:i<6?'c1':'c2',account:'c1-0'+(i+1),pwd:'123456'}));
+  const lessons=[];
+  const defs=[
+    {no:1,title:'AI 是什么：第一次对话',objective:'认识 AI 的能力与边界，把问题说得具体',open:true,
+      tasks:[{id:'t1',type:'content',title:'看案例视频：AI 帮小画家做海报',desc:'3 分钟案例：观察 AI 画错了哪里。'},
+             {id:'t2',type:'chat',title:'和 AI 对话：让它帮你写故事开头',desc:'描述主角、地点、发生了什么，至少 3 轮。'},
+             {id:'t3',type:'draw',title:'AI 配图：画出故事场景',desc:'生成 4 张候选图，选一张配上 50 字说明提交。'}]},
+    {no:2,title:'会提问：提示词基础',objective:'掌握「主体 + 风格 + 细节」',open:true,
+      tasks:[{id:'t4',type:'content',title:'对比实验：模糊提示词 vs 具体提示词',desc:'看看两种说法生成结果的差别。'},
+             {id:'t5',type:'chat',title:'改写练习：把「画一只猫」改具体',desc:'让 AI 生成你的改写版本。'},
+             {id:'t6',type:'draw',title:'生成一张自己的海报',desc:'主题自选，包含主体、风格、光线。'}]},
+    {no:3,title:'做作品：AI 海报设计',objective:'完成一张可用于班级展示的海报',open:true,tasks:[]},
+    {no:4,title:'做作品：数字人播报',objective:'用数字人做一条 30 秒校园新闻',open:true,tasks:[]},
+    {no:5,title:'安全向善：隐私与保护',objective:'识别隐私风险，知道遇到不适内容怎么办',open:true,tasks:[]},
+    {no:6,title:'真假信息：AI 也会犯错',objective:'用三个线索识别 AI 生成内容真假',open:true,tasks:[]},
+    {no:7,title:'复习与展示：作品讲解',objective:'讲解自己的作品与制作过程',open:false,tasks:[]},
+    {no:8,title:'期末项目：我的 AI 作品集',objective:'整理作品并写反思',open:false,tasks:[]}
+  ];
+  defs.forEach(d=>lessons.push(d));
+  for(let i=9;i<=16;i++) lessons.push({no:i,title:'待解锁：第 '+i+' 课',objective:'',open:false,tasks:[]});
+  return {
+    school:{id:'sch1',name:'崇明区实验中学（试点校）',code:'CM-001'},
+    tenant:{id:'ten1',name:'崇明区实验中学',plan:'样板校（演示）',expire:'2027-06-30'},
+    classes:[{id:'c1',name:'五年级(1)班',grade:'五年级'},{id:'c2',name:'五年级(2)班',grade:'五年级'}],
+    teachers:[{id:'t1',name:'王老师',account:'teacher01',pwd:'123456',classIds:['c1','c2'],subject:'信息科技'}],
+    students,lessons,
+    submissions:[
+      {id:'sub1',lessonId:1,studentId:'s2',text:'我让 AI 画了「雨夜的校门口」，选了暖色调那张，因为故事里那天很温暖。',img:null,status:'approved',score:5,comment:'描述具体，能说出选择理由，很棒。',createdAt:now()-86400000*2},
+      {id:'sub2',lessonId:1,studentId:'s3',text:'我画的是太空学校，AI 把星星画成一堆圆圈，像泡沫。',img:null,status:'approved',score:4,comment:'观察细致，下次用「细节」提示词修正。',createdAt:now()-86400000},
+      {id:'sub3',lessonId:2,studentId:'s1',text:'我把「画一只猫」改成「卡通风格，一只戴眼镜的橘猫坐在图书馆窗边看书，暖光」，AI 画得好多了。',img:null,status:'pending',score:null,comment:'',createdAt:now()-3600000}
+    ],
+    chats:{},training:[{id:'tr1',teacherId:'t1',name:'教师 AI 素养 2 天带练',hours:12,date:'2026-11-20',status:'结业'}],
+    session:null,
+    requests:[
+      {id:'req1',fromRole:'teacher',fromId:'t1',fromName:'王老师',targetRole:'school',targetPage:'overview',targetLabel:'学校概览（全校开课数据）',reason:'要做本月教学汇报，需要看全校开课率与作品数据。',status:'pending',createdAt:now()-7200000},
+      {id:'req2',fromRole:'student',fromId:'s1',fromName:'李小明',targetRole:'teacher',targetPage:'unlock',targetLabel:'解锁第 7 课',reason:'前 6 课都完成了，想提前学第 7 课。',status:'pending',createdAt:now()-3600000,payload:{lesson:7}}
+    ],
+    grants:[],unlocks:{},audit:[
+      {ts:now()-86400000,actor:'system',action:'初始化',detail:'演示数据已生成'}
+    ]
+  };
+}
+let DB=(function(){ try{ const r=localStorage.getItem(DB_KEY); if(r) return JSON.parse(r);}catch(e){} const d=seed(); localStorage.setItem(DB_KEY,JSON.stringify(d)); return d; })();
+function save(){ try{ localStorage.setItem(DB_KEY,JSON.stringify(DB)); }catch(e){ alert('本地存储已满，请重置演示数据'); } }
+function log(actor,action,detail){ DB.audit.push({ts:now(),actor,action,detail}); save(); }
+
+const state={loggedIn:false,stage:'portal',role:null,page:'home',lessonId:null,studentId:'s1',candidates:null,candidateImg:null,blockedPage:null};
+
+/* ============================================================
+   登录
+   ============================================================ */
+function renderAuth(){
+  const box=document.getElementById('login');
+  const app=document.getElementById('app');
+  box.style.display='flex';
+  if(state.stage==='portal'){
+    document.body.removeAttribute('data-role');
+    box.innerHTML = '<div class="portal-brand"><h1>🎪 AI 素养课堂</h1><p>选择你的入口，进入不同的小世界</p></div>'+
+      '<div class="portals">'+Object.keys(ROLES).map(r=>{
+        const o=ROLES[r];
+        return '<div class="portal" onclick="pickRole(\''+r+'\')"><span class="e">'+o.e+'</span><b>'+o.label+'</b><small>'+o.desc+'</small></div>';
+      }).join('')+'</div>'+
+      '<div class="hint" style="margin-top:22px;text-align:center;max-width:720px">演示提示：五端账号彼此隔离；切换到其他端需要审批授权。</div>';
+    app.classList.add('hidden');
+    return;
+  }
+  // 角色登录
+  const r=state.role, o=ROLES[r], a=ACCOUNTS[r];
+  document.body.setAttribute('data-role',r);
+  box.innerHTML='<div class="login-card">'+
+    '<span class="role-tag">'+o.e+' '+o.label+'端</span>'+
+    '<h2>'+a.name+'，欢迎回家</h2>'+
+    '<p>'+o.desc.replace('<br>',' · ')+'</p>'+
+    '<label>账号</label><input id="loginAcc" value="'+a.account+'" readonly>'+
+    '<label>密码</label><input id="loginPwd" type="password" value="'+a.pwd+'">'+
+    '<div class="demo">演示账号已填好，直接点「进入」即可</div>'+
+    '<div class="actions"><button class="btn" onclick="doLogin()">进入</button><button class="btn ghost" onclick="backPortal()">返回入口</button></div>'+
+    '</div>';
+  app.classList.add('hidden');
+  box.style.display='flex';
+}
+function pickRole(r){ state.role=r; state.stage='role'; renderAuth(); }
+function backPortal(){ state.stage='portal'; renderAuth(); }
+function doLogin(){
+  const r=state.role, a=ACCOUNTS[r];
+  const acc=document.getElementById('loginAcc').value.trim();
+  const pwd=document.getElementById('loginPwd').value;
+  if(acc!==a.account||pwd!==a.pwd){ alert('账号或密码不对（演示：'+a.account+' / '+a.pwd+'）'); return; }
+  state.loggedIn=true; state.page=DEFAULT_PAGE[r];
+  log(a.name,'登录',ROLES[r].label+'端登录成功');
+  renderApp();
+}
+
+/* ============================================================
+   应用框架
+   ============================================================ */
+function renderApp(){
+  const box=document.getElementById('login'); box.style.display='none';
+  const app=document.getElementById('app'); app.classList.remove('hidden');
+  document.body.setAttribute('data-role',state.role);
+  document.getElementById('sidebar').innerHTML = sidebarHTML();
+  document.getElementById('topbar').innerHTML = topbarHTML();
+  document.getElementById('content').innerHTML = pageHTML();
+  afterRender();
+}
+function sidebarHTML(){
+  const nav=NAV[state.role].map(([p,icon,label])=>{
+    const active=(state.page===p)?'active':'';
+    return '<button class="'+active+'" onclick="go(\''+p+'\')"><span>'+icon+'</span>'+label+'</button>';
+  }).join('');
+  const mascot = state.role==='student'?'<svg class="mascot-mini" viewBox="0 0 120 120"><path d="M60 6l14 26 29 4-21 20 5 29-27-14-27 14 5-29-21-20 29-4z" fill="#FFC94D" stroke="#F0A23C" stroke-width="4"/><circle cx="47" cy="58" r="5" fill="#2B4E68"/><circle cx="73" cy="58" r="5" fill="#2B4E68"/><path d="M50 72q10 8 20 0" stroke="#2B4E68" stroke-width="4" fill="none" stroke-linecap="round"/></svg>':'';
+  return '<div class="brand">'+mascot+'AI 素养课堂<small>'+ROLES[state.role].label+'端 · 童话版原型</small></div>'+
+    '<div class="nav">'+nav+'</div>'+
+    '<div class="sidefoot">数据只存在本机浏览器<br>五端权限互相隔离<br>「重置演示数据」可恢复</div>';
+}
+function topbarHTML(){
+  return '<span class="who">当前：'+ROLES[state.role].label+' · '+ACCOUNTS[state.role].name+'</span>'+
+    '<span class="spacer"></span>'+
+    '<button class="chip" onclick="logout()">退出登录</button>'+
+    '<button class="chip" onclick="resetDemo()">重置演示数据</button>';
+}
+function logout(){ state.loggedIn=false; state.stage='portal'; state.page='home'; renderAuth(); }
+function resetDemo(){
+  if(!confirm('确定重置全部演示数据？')) return;
+  localStorage.removeItem(DB_KEY); DB=seed(); state.page=DEFAULT_PAGE[state.role]; state.lessonId=null;
+  log(ACCOUNTS[state.role].name,'重置数据','恢复初始演示数据');
+  renderApp();
+}
+function go(page){
+  if(!state.loggedIn) return;
+  const allowed = PERM[state.role].indexOf(page)>=0;
+  const grant = grantFor(state.role,page);
+  if(!allowed && !grant){
+    state.blockedPage=page; state.page='blocked';
+    log(ACCOUNTS[state.role].name,'越权尝试',ROLES[state.role].label+'尝试打开「'+(PAGE_LABEL[page]||page)+'」');
+    renderApp(); return;
+  }
+  state.page=page;
+  if(!allowed && grant) log(ACCOUNTS[state.role].name,'临时授权访问',ROLES[state.role].label+'通过授权打开「'+(PAGE_LABEL[page]||page)+'」');
+  renderApp();
+}
+const PAGE_LABEL={home:'冒险岛',lessons:'我的课程',lesson:'课时',wall:'作品森林',me:'成长树',workbench:'工作台',start:'发起课堂',review:'批阅中心',data:'数据看板',training:'培训',overview:'学校概览',import:'师生导入',schedule:'排课',train:'培训档案',doverview:'全区校情',dexport:'报表导出',courses:'课程内容',reviewqueue:'审核队列',tenants:'租户',approvals:'审批中心',auditlog:'审计日志'};
+function grantFor(role,page){ return (DB.grants||[]).find(g=>g.role===role&&g.page===page&&g.expiresAt>now()); }
+function pageHTML(){
+  const r=state.role,p=state.page;
+  let html='';
+  if(p==='blocked') html=blockedPage();
+  else if(p==='approvals') html=approvalsPage();
+  else if(p==='auditlog') html=auditPage();
+  else if(r==='student') html=studentPage(p);
+  else if(r==='teacher') html=teacherPage(p);
+  else if(r==='school') html=schoolPage(p);
+  else if(r==='district') html=districtPage(p);
+  else if(r==='operator') html=operatorPage(p);
+  const g=(PERM[r].indexOf(p)<0)?grantFor(r,p):null;
+  if(g) html='<div class="grantbar">🔓 临时授权 · 该页面仅对本角色开放至 '+fmt(g.expiresAt)+' · 本次访问已记录审计</div>'+html;
+  return html;
+}
+
+/* ============================================================
+   越权拦截页 & 审批
+   ============================================================ */
+function blockedPage(){
+  const target=state.blockedPage, owner=PAGE_OWNER[target]||'?';
+  const exists=(DB.requests||[]).find(r=>r.fromRole===state.role&&r.targetPage===target&&r.status==='pending');
+  return '<div class="lockpage"><div class="big">🔐</div>'+
+    '<h2>这里是【'+ROLES[owner].label+'端】的工作空间</h2>'+
+    '<p>你正在尝试打开「'+(PAGE_LABEL[target]||target)+'」。按权限规则，每个角色只能进入自己的工作空间；跨端访问需要向「'+ROLES[owner].label+'」提交申请，审批通过后临时开放。</p>'+
+    (exists?'<div class="badge warn">申请已提交，等待'+ROLES[owner].label+'审批</div>&nbsp;':'')+
+    '<div style="margin-top:16px"><button class="btn" onclick="askAccess(\''+target+'\')">申请访问（需审批）</button> '+
+    '<button class="btn ghost" onclick="go(\''+DEFAULT_PAGE[state.role]+'\')">返回我的主页</button></div></div>';
+}
+function askAccess(target){
+  const owner=PAGE_OWNER[target];
+  const reason=prompt('申请理由（审批人可见）：','需要「'+(PAGE_LABEL[target]||target)+'」数据用于工作汇报。');
+  if(reason===null) return;
+  DB.requests.push({id:uid('req'),fromRole:state.role,fromId:state.role+'1',fromName:ACCOUNTS[state.role].name,targetRole:owner,targetPage:target,targetLabel:PAGE_LABEL[target]||target,reason:reason||'（未填写）',status:'pending',createdAt:now()});
+  log(ACCOUNTS[state.role].name,'提交授权申请','向'+ROLES[owner].label+'申请访问「'+(PAGE_LABEL[target]||target)+'」');
+  save(); renderApp();
+  alert('申请已提交：等待'+ROLES[owner].label+'审批。演示时请切到「'+ROLES[owner].label+'」角色的审批中心处理。');
+}
+function approvalsPage(){
+  const mine=(DB.requests||[]).filter(r=>r.status==='pending'&&r.targetRole===state.role);
+  const sent=(DB.requests||[]).filter(r=>r.fromRole===state.role);
+  const mineHTML=mine.length?mine.map(r=>
+    '<div class="req"><div class="t">'+esc(r.fromName)+' 申请访问「'+esc(r.targetLabel)+'」</div>'+
+    '<div class="d">理由：'+esc(r.reason)+'<br>提交时间：'+fmt(r.createdAt)+'</div>'+
+    '<div class="row" style="margin-top:8px">'+
+      '<button class="btn small" onclick="decide(\''+r.id+'\',true)">通过</button>'+
+      '<button class="btn small ghost" onclick="decide(\''+r.id+'\',false)">拒绝</button></div></div>'
+  ).join(''):'<div class="hint">暂无待你审批的申请。</div>';
+  const sentHTML=sent.length?sent.map(r=>{
+    const b={pending:'warn',approved:'ok',rejected:'red'}[r.status]||'';
+    const t={pending:'审批中',approved:'已通过',rejected:'已拒绝'}[r.status]||r.status;
+    return '<div class="req"><div class="t">访问「'+esc(r.targetLabel)+'」<span class="badge '+b+'" style="margin-left:8px">'+t+'</span></div>'+
+      '<div class="d">提交：'+fmt(r.createdAt)+(r.decidedAt?' · 处理：'+fmt(r.decidedAt):'')+'</div></div>';
+  }).join(''):'<div class="hint">你还没有提交过申请。</div>';
+  return '<h1>🔔 审批中心</h1><div class="sub">'+ROLES[state.role].label+'端 · 跨端访问与解锁申请都在这里处理</div>'+
+    '<div class="card"><h3>待我审批（'+mine.length+'）</h3>'+mineHTML+'</div>'+
+    '<div class="card"><h3>我提交的申请</h3>'+sentHTML+'</div>';
+}
+function decide(id, ok){
+  const r=(DB.requests||[]).find(x=>x.id===id); if(!r||r.status!=='pending') return;
+  r.status=ok?'approved':'rejected'; r.decidedAt=now(); r.decidedBy=state.role;
+  if(ok && r.targetPage==='unlock'){
+    DB.unlocks=DB.unlocks||{};
+    DB.unlocks[r.fromId]=DB.unlocks[r.fromId]||[];
+    if(DB.unlocks[r.fromId].indexOf(r.payload.lesson)<0) DB.unlocks[r.fromId].push(r.payload.lesson);
+    log(ACCOUNTS[state.role].name,'解锁通过',r.fromName+' 解锁第 '+r.payload.lesson+' 课');
+  } else if(ok){
+    DB.grants=DB.grants||[];
+    DB.grants.push({id:uid('g'),role:r.fromRole,page:r.targetPage,expiresAt:now()+2*3600*1000,requestId:r.id});
+    log(ACCOUNTS[state.role].name,'批准授权',r.fromName+'获得「'+r.targetLabel+'」2 小时临时访问');
+  } else {
+    log(ACCOUNTS[state.role].name,'拒绝授权',r.fromName+'的「'+r.targetLabel+'」申请被拒绝');
+  }
+  save(); renderApp();
+}
+function auditPage(){
+  const rows=(DB.audit||[]).slice(-60).reverse().map(a=>'<div class="audit-row">'+fmt(a.ts)+' · '+esc(a.actor)+' · '+esc(a.action)+' · '+esc(a.detail)+'</div>').join('');
+  return '<h1>📜 审计日志</h1><div class="sub">登录、越权尝试、授权审批与解锁记录（最近 60 条）</div>'+
+    '<div class="card">'+rows+'</div>';
+}
+
+/* ============================================================
+   学生端
+   ============================================================ */
+function studentPage(p){
+  if(p==='home') return studentHome();
+  if(p==='lessons') return studentLessons();
+  if(p==='lesson') return studentLesson(state.lessonId||1);
+  if(p==='wall') return studentWall();
+  if(p==='me') return studentMe();
+  return studentHome();
+}
+function mySubs(){ return DB.submissions.filter(s=>s.studentId===state.studentId); }
+function unlocked(n){ return (DB.unlocks&&DB.unlocks[state.studentId]||[]).indexOf(n)>=0; }
+function isDone(n){ return mySubs().some(s=>s.lessonId===n); }
+function studentHome(){
+  const done=DB.lessons.filter(l=>isDone(l.no)).length;
+  const nodes=DB.lessons.map(l=>{
+    const d=isDone(l.no), open=l.open||unlocked(l.no);
+    const cur=!d&&open&&!isDone(l.no-1===0?0:l.no-1)&&l.no===2;
+    const cls=d?'done':(open?'cur':'locked');
+    return '<div class="quest-node '+cls+'" onclick="'+(open?'goLesson('+l.no+')':'requestUnlock('+l.no+')')+'">'+
+      '<span class="q">'+(d?'🌳':(open?'⭐':'🔒'))+'</span>'+
+      '<b>第 '+l.no+' 站</b><small>'+esc(l.title.length>10?l.title.slice(0,10)+'…':l.title)+'</small></div>';
+  }).join('');
+  return '<div class="hero"><svg class="mascot" viewBox="0 0 120 120"><path d="M60 6l14 26 29 4-21 20 5 29-27-14-27 14 5-29-21-20 29-4z" fill="#FFC94D" stroke="#F0A23C" stroke-width="4"/><circle cx="47" cy="58" r="5" fill="#2B4E68"/><circle cx="73" cy="58" r="5" fill="#2B4E68"/><path d="M50 72q10 8 20 0" stroke="#2B4E68" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'+
+    '<div class="bubble">欢迎回来，李小明！今天我们去 <b>AI 冒险岛</b> 第 2 站吧～ 完成作品就能收获一颗星星 🌟</div></div>'+
+    '<div class="card"><h3>冒险进度</h3><div class="stars">'+DB.lessons.slice(0,8).map(l=>isDone(l.no)?'⭐':'☆').join('')+'</div>'+
+    '<div class="hint" style="margin-top:6px">已完成 '+done+' / 16 课时 · 徽章 '+Math.min(3,done)+' 枚</div></div>'+
+    '<div class="card"><h3>加入课堂</h3><div class="row"><input id="joinCode" placeholder="输入老师给的 6 位进入码" style="max-width:280px">'+
+    '<button class="btn orange" onclick="joinClass()">进入课堂</button></div>'+
+    '<div class="hint" style="margin-top:8px">提示：先切到「教师」发起课堂拿进入码。</div></div>'+
+    '<div class="card"><h3>冒险地图</h3><div class="quest-path">'+nodes+'</div></div>';
+}
+function goLesson(no){ state.lessonId=no; state.page='lesson'; renderApp(); }
+function markVideo(no){ DB.videoDone=DB.videoDone||{}; DB.videoDone[state.studentId+'_'+no]=true; save(); renderApp(); }
+function requestUnlock(no){
+  const exists=(DB.requests||[]).find(r=>r.fromRole==='student'&&r.targetPage==='unlock'&&r.status==='pending'&&r.payload&&r.payload.lesson===no);
+  if(exists){ alert('已提交申请，等待老师审批。'); return; }
+  const reason=prompt('申请理由（老师可见）：','前 6 课都完成了，想提前学第 '+no+' 课。');
+  if(reason===null) return;
+  DB.requests.push({id:uid('req'),fromRole:'student',fromId:state.studentId,fromName:ACCOUNTS.student.name,targetRole:'teacher',targetPage:'unlock',targetLabel:'解锁第 '+no+' 课',reason:reason||'（未填写）',status:'pending',createdAt:now(),payload:{lesson:no}});
+  log('李小明','提交解锁申请','申请解锁第 '+no+' 课');
+  save(); renderApp(); alert('申请已提交，等老师审批。');
+}
+function studentLessons(){
+  const rows=DB.lessons.map(l=>{
+    const d=isDone(l.no), open=l.open||unlocked(l.no);
+    return '<tr><td>'+l.no+'</td><td>'+esc(l.title)+'</td><td>'+esc(l.objective||'—')+'</td>'+
+      '<td>'+(d?'<span class="badge ok">已完成</span>':open?'<span class="badge">可学习</span>':'<span class="badge warn">未解锁</span>')+'</td>'+
+      '<td><button class="btn small ghost" onclick="goLesson('+l.no+')">进入</button></td></tr>';
+  }).join('');
+  return '<h1>我的课程</h1><div class="sub">AI 冒险课 · 小学高段 · 16 课时 / 学期</div><div class="card"><table><tr><th>站</th><th>标题</th><th>学习目标</th><th>状态</th><th></th></tr>'+rows+'</table></div>';
+}
+function studentLesson(no){
+  const l=DB.lessons.find(x=>x.no===no)||DB.lessons[0];
+  const subs=mySubs().filter(s=>s.lessonId===no);
+  const chatCount=getChat().filter(m=>m.role==='user').length;
+  const subDone=mySubs().some(s=>s.lessonId===no);
+  const vid=((DB.videoDone||{})[state.studentId+'_'+no])===true;
+  function tstat(t){
+    if(t.type==='content') return vid?'done':'todo';
+    if(t.type==='chat') return chatCount>=3?'done':(chatCount>0?'doing':'todo');
+    if(t.type==='draw') return subDone?'done':(state.candidates?'doing':'todo');
+    return 'todo';
+  }
+  const badgeCls={todo:'',doing:'warn',done:'ok'};
+  const tasks=(l.tasks||[]).map(t=>{
+    const st=tstat(t);
+    let action='';
+    if(t.type==='content'){
+      action = vid?'<span class="badge ok">已完成</span>':'<button class="btn small ghost" onclick="markVideo('+no+')">我看了，标记完成</button>';
+    } else if(t.type==='chat'){
+      const label={done:'已完成（'+chatCount+' 轮）',doing:'进行中（'+chatCount+' 轮）',todo:'未开始'}[st];
+      action='<span class="badge '+badgeCls[st]+'">'+label+'</span> <button class="btn small ghost" onclick="scrollToId(\'chatPanel\')">去对话</button>';
+    } else if(t.type==='draw'){
+      const label={done:'已提交作品',doing:'已生成，待提交',todo:'未开始'}[st];
+      action='<span class="badge '+badgeCls[st]+'">'+label+'</span> <button class="btn small ghost" onclick="scrollToId(\'drawPanel\')">去画图</button>';
+    }
+    return '<tr><td><b>'+esc(t.title)+'</b><div class="hint">'+esc(t.desc)+'</div></td><td>'+action+'</td></tr>';
+  }).join('');
+  const totalTasks=(l.tasks||[]).length;
+  const doneTasks=(l.tasks||[]).filter(t=>tstat(t)==='done').length;
+  return '<h1>第 '+l.no+' 站 · '+esc(l.title)+'</h1><div class="sub">学习目标：'+esc(l.objective||'—')+'</div>'+
+    '<div class="card"><h3>本关任务 <span class="badge '+(doneTasks===totalTasks&&totalTasks?'ok':'')+'">已完成 '+doneTasks+' / '+totalTasks+'</span></h3><table>'+(tasks||'<tr><td class="hint">本课暂无任务（演示版仅前两课配置任务）</td></tr>')+'</table>'+
+    (totalTasks&&doneTasks===totalTasks?'<div class="hint" style="margin-top:8px">🎉 本课任务全部完成，可以继续下一课啦！</div>':'')+'</div>'+
+    '<div class="grid g2">'+
+    '<div class="card" id="chatPanel"><h3>和小智聊天</h3><div class="chatbox" id="chatBox"></div>'+
+    '<div class="row" style="margin-top:8px">'+['我该做什么作业？','什么是幻觉？','今天几号？'].map(q=>'<button class="btn small ghost" onclick="quickAsk(\''+q+'\')">'+q+'</button>').join('')+'</div>'+
+    '<div class="row" style="margin-top:8px"><input id="chatIn" placeholder="问小智一个问题，按回车发送" onkeydown="if(event.key===\'Enter\')askAI()">'+
+    '<button class="btn" onclick="askAI()">发送</button></div>'+
+    '<div class="hint" style="margin-top:8px">剩余对话轮次：<b id="chatLeft">30</b> / 30 · 小智会提醒你：AI 可能出错（幻觉），重要信息要核实 · 描述想画的内容后，小智会整理出「完整提示词」，点「去画图 →」可直接填进魔法画室</div></div>'+
+    '<div class="card" id="drawPanel"><h3>魔法画室</h3>'+
+    '<input id="drawIn" placeholder="描述你想画的东西：主体 + 风格 + 光线">'+
+    '<div class="row" style="margin-top:10px"><button class="btn orange" onclick="genCandidates()">生成 4 张候选图</button><span class="hint">点选一张作为作品配图</span></div>'+
+    '<div class="cand" id="candBox">'+(state.candidates||[]).map((src,i)=>'<img src="'+src+'" onclick="pickImg('+i+')" id="cand'+i+'"'+(state.candidateImg===src?' class="sel"':'')+'>').join('')+'</div></div>'+
+    '</div>'+
+    '<div class="card"><h3>提交作品</h3><textarea id="workText" rows="3" placeholder="说说你的作品：画了什么、为什么这样画（50 字左右）"></textarea>'+
+    '<div class="row" style="margin-top:10px"><button class="btn" onclick="submitWork('+no+')">提交作品</button><span class="hint">提交后进入老师批阅，通过后展示在作品森林。</span></div>'+
+    (subs.length?'<div class="hint" style="margin-top:8px">本课已提交 '+subs.length+' 次：'+subs.map(s=>'<span class="badge '+(s.status==='approved'?'ok':s.status==='pending'?'warn':'red')+'">'+({pending:'待批阅',approved:'已通过',rejected:'已退回'}[s.status]||s.status)+'</span>').join(' ')+'</div>':'')+
+    '</div>'+
+    '<div class="card"><h3>小智的边界（很重要）</h3><div class="hint">'+
+    '① AI 会「幻觉」：可能一本正经地编错答案、日期和人名，重要信息要核实；<br>'+
+    '② 不代替你写作业答案——它会引导你自己想；<br>'+
+    '③ 超出课程范围的问题，它会诚实说「我不太确定」，而不是硬编；<br>'+
+    '④ 不适合小学生的内容会被拒绝，并建议告诉老师。'+
+    '</div></div>';
+}
+function studentWall(){
+  const approved=DB.submissions.filter(s=>s.status==='approved');
+  const cards=approved.map(s=>{
+    const st=DB.students.find(x=>x.id===s.studentId);
+    return '<div class="workcard">'+(s.img?'<img src="'+s.img+'">':'<div style="aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#F0F5FA;color:#8A99AA;font-size:12px">演示作品（无图）</div>')+
+      '<div class="txt">'+esc(s.text)+'<div class="hint" style="margin-top:6px">'+esc(st?st.name:'')+' · '+fmt(s.createdAt)+(s.score?' · '+s.score+' 分':'')+'</div></div></div>';
+  }).join('');
+  return '<h1>作品森林</h1><div class="sub">只展示审核通过的作品 · 共 '+approved.length+' 件</div>'+
+    (approved.length?'<div class="grid g3">'+cards+'</div>':'<div class="card hint">还没有作品。先提交一件，老师批阅通过后就会出现在这里。</div>');
+}
+function studentMe(){
+  const subs=mySubs();
+  const avg=subs.length?subs.filter(s=>s.score).reduce((a,s)=>a+s.score,0)/Math.max(1,subs.filter(s=>s.score).length):0;
+  const vals=[70+Math.min(20,subs.length*4),Math.min(95,55+avg*8),60+Math.min(25,subs.length*5),65+Math.min(20,subs.length*3)];
+  return '<h1>成长树</h1><div class="sub">素养四维雷达（演示：按作品数/评分模拟）</div>'+
+    '<div class="grid g2"><div class="card"><h3>我的成长树</h3><canvas id="radar" width="520" height="360" style="width:100%"></canvas></div>'+
+    '<div class="card"><h3>作品与徽章</h3><div class="hint">已完成 '+subs.length+' 次提交 · 平均 '+(avg?avg.toFixed(1):'—')+' 分</div>'+
+    '<div style="margin-top:10px">'+['第一次对话','第一次生成','第一次提交'].map((b,i)=>'<span class="badge '+(subs.length>i?'ok':'')+'" style="margin:3px">'+(subs.length>i?'✓ ':'')+b+'</span>').join('')+'</div></div></div>';
+}
+
+/* ============================================================
+   教师端
+   ============================================================ */
+function teacherPage(p){
+  if(p==='workbench') return teacherWorkbench();
+  if(p==='start') return teacherStart();
+  if(p==='review') return teacherReview();
+  if(p==='classes') return teacherClasses();
+  if(p==='data') return teacherData();
+  if(p==='training') return teacherTraining();
+  return teacherWorkbench();
+}
+function teacherWorkbench(){
+  const pend=DB.submissions.filter(s=>s.status==='pending');
+  const recent=pend.slice(0,3).map(s=>{
+    const st=DB.students.find(x=>x.id===s.studentId);
+    return '<tr><td>'+esc(st?st.name:'')+'</td><td>第 '+s.lessonId+' 课</td><td>'+esc(String(s.text).slice(0,26))+'…</td><td><span class="badge warn">待批</span></td></tr>';
+  }).join('');
+  return '<h1>王老师，早上好</h1><div class="sub">崇明区实验中学 · 五年级(1)(2)班 · AI 素养课</div>'+
+    '<div class="grid g4"><div class="kpi"><div class="v">'+DB.students.length+'</div><div class="k">学生总数</div></div>'+
+    '<div class="kpi"><div class="v">'+DB.submissions.length+'</div><div class="k">累计作品</div></div>'+
+    '<div class="kpi"><div class="v">'+pend.length+'</div><div class="k">待批阅</div></div>'+
+    '<div class="kpi"><div class="v">'+(DB.session?'进行中':'未开始')+'</div><div class="k">课堂状态</div></div></div>'+
+    '<div class="card"><h3>快捷操作</h3><div class="row">'+
+    '<button class="btn orange" onclick="go(\'start\')">发起课堂</button>'+
+    '<button class="btn" onclick="go(\'review\')">批阅作品（'+pend.length+'）</button>'+
+    '<button class="btn ghost" onclick="askAccess(\'overview\')">申请查看全校数据</button></div>'+
+    '<div class="hint" style="margin-top:8px">权限说明：教师只能查看自己班级的数据；查看全校需要向校端申请并审批。</div></div>'+
+    '<div class="card"><h3>最近待批作品</h3>'+(pend.length?'<table><tr><th>学生</th><th>课时</th><th>内容</th><th>状态</th></tr>'+recent+'</table>':'<div class="hint">暂无待批作品。</div>')+'</div>';
+}
+function teacherStart(){
+  const s=DB.session;
+  let html='<h1>发起课堂</h1><div class="sub">生成 6 位进入码，学生输入即可进入本课</div>';
+  if(!s){
+    html+='<div class="card"><h3>选择课时</h3><select id="startLesson">'+DB.lessons.filter(l=>l.open).map(l=>'<option value="'+l.no+'">第 '+l.no+' 课 · '+esc(l.title)+'</option>').join('')+'</select>'+
+      '<div class="row" style="margin-top:12px"><button class="btn orange" onclick="startSession()">生成进入码并开始</button></div></div>';
+  } else {
+    html+='<div class="card" style="text-align:center"><h3>课堂进行中</h3>'+
+      '<div style="font-size:42px;font-weight:700;letter-spacing:8px;color:var(--ink)">'+s.code+'</div>'+
+      '<div class="hint" style="margin-top:6px">第 '+s.lessonId+' 课 · 已进入 '+(s.joined||[]).length+' 人</div>'+
+      '<div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" onclick="endSession()">结束课堂</button></div></div>'+
+      '<div class="card"><h3>已进入学生</h3><div class="hint">'+((s.joined||[]).map(id=>{const st=DB.students.find(x=>x.id===id);return esc(st?st.name:'');}).join('、')||'还没有学生进入。')+'</div></div>';
+  }
+  return html;
+}
+function startSession(){
+  const no=Number(document.getElementById('startLesson').value);
+  const code=String(Math.floor(100000+Math.random()*900000));
+  DB.session={code,lessonId:no,startedAt:now(),joined:[]};
+  save(); renderApp(); alert('进入码：'+code);
+}
+function endSession(){ DB.session=null; save(); renderApp(); }
+function joinClass(){
+  const v=(document.getElementById('joinCode').value||'').replace(/\s/g,'');
+  if(!DB.session){ alert('当前没有进行中的课堂。'); return; }
+  if(v!==DB.session.code){ alert('进入码不对，请向老师确认。'); return; }
+  if((DB.session.joined||[]).indexOf(state.studentId)<0){ DB.session.joined=DB.session.joined||[]; DB.session.joined.push(state.studentId); }
+  save(); goLesson(DB.session.lessonId);
+}
+function teacherReview(){
+  const pend=DB.submissions.filter(s=>s.status==='pending');
+  const rows=pend.map(s=>{
+    const st=DB.students.find(x=>x.id===s.studentId);
+    return '<div class="card" style="margin-bottom:10px"><div class="row"><b>'+esc(st?st.name:'')+'</b><span class="badge warn">待批</span><span class="muted">第 '+s.lessonId+' 课 · '+fmt(s.createdAt)+'</span></div>'+
+      '<div style="margin:8px 0">'+esc(s.text)+'</div>'+(s.img?'<img src="'+s.img+'" style="width:120px;border-radius:10px">':'')+
+      '<div class="row" style="margin-top:10px"><select id="sc_'+s.id+'" style="max-width:120px"><option value="">评分</option>'+[1,2,3,4,5].map(n=>'<option value="'+n+'">'+n+' 分</option>').join('')+'</select>'+
+      '<input id="cm_'+s.id+'" placeholder="评语（可留空）" style="max-width:340px">'+
+      '<button class="btn small" onclick="reviewSub(\''+s.id+'\',\'approve\')">通过</button>'+
+      '<button class="btn small ghost" onclick="reviewSub(\''+s.id+'\',\'reject\')">退回</button></div></div>';
+  }).join('');
+  return '<h1>批阅中心</h1><div class="sub">待批 '+pend.length+' 份 · 通过后进入作品森林</div>'+(pend.length?rows:'<div class="card hint">全部批完了 👏</div>');
+}
+function reviewSub(id,action){
+  const s=DB.submissions.find(x=>x.id===id); if(!s) return;
+  const sc=document.getElementById('sc_'+id).value, cm=document.getElementById('cm_'+id).value;
+  if(action==='approve'){
+    if(!sc){ alert('请先选择评分'); return; }
+    s.status='approved'; s.score=Number(sc); s.comment=cm||'通过。';
+    log('王老师','批阅通过',s.studentId+'第'+s.lessonId+'课作品');
+  } else { s.status='rejected'; s.score=null; s.comment=cm||'请补充说明后再提交。'; log('王老师','退回作品',s.studentId+'第'+s.lessonId+'课作品'); }
+  save(); renderApp();
+}
+function teacherClasses(){
+  const rows=DB.students.map(s=>{
+    const c=DB.classes.find(x=>x.id===s.classId);
+    const n=DB.submissions.filter(x=>x.studentId===s.id).length;
+    return '<tr><td>'+esc(s.name)+'</td><td>'+esc(c?c.name:'')+'</td><td>'+n+'</td><td><button class="btn small ghost" onclick="alert(\'演示：密码已重置为 123456\')">重置密码</button></td></tr>';
+  }).join('');
+  return '<h1>班级管理</h1><div class="sub">五年级(1)(2)班 · 共 '+DB.students.length+' 名学生</div><div class="card"><table><tr><th>姓名</th><th>班级</th><th>提交作品</th><th>操作</th></tr>'+rows+'</table></div>';
+}
+function teacherData(){
+  const total=DB.submissions.length, pend=DB.submissions.filter(s=>s.status==='pending').length;
+  const done=DB.students.length?Math.round(DB.students.filter(s=>DB.submissions.some(x=>x.studentId===s.id)).length/DB.students.length*100):0;
+  return '<h1>数据看板</h1><div class="sub">我的班级 · 课堂完成率与作品产出</div>'+
+    '<div class="grid g4"><div class="kpi"><div class="v">'+done+'%</div><div class="k">学生提交覆盖率</div></div>'+
+    '<div class="kpi"><div class="v">'+total+'</div><div class="k">作品总数</div></div>'+
+    '<div class="kpi"><div class="v">'+pend+'</div><div class="k">待批阅</div></div>'+
+    '<div class="kpi"><div class="v">2</div><div class="k">已排课时</div></div></div>'+
+    '<div class="grid g2"><div class="card"><h3>各课时作品数</h3><canvas id="bars" width="520" height="300" style="width:100%"></canvas></div>'+
+    '<div class="card"><h3>班级素养雷达（模拟）</h3><canvas id="radar" width="520" height="360" style="width:100%"></canvas></div></div>';
+}
+function teacherTraining(){
+  const rows=DB.training.map(t=>'<tr><td>'+esc(t.name)+'</td><td>'+t.hours+' 学时</td><td>'+esc(t.date)+'</td><td><span class="badge ok">'+esc(t.status)+'</span></td></tr>').join('');
+  return '<h1>培训服务</h1><div class="sub">教师 AI 素养带练计划</div>'+
+    '<div class="grid g2"><div class="card"><h3>2 天教师带练</h3><div class="hint">理论 + 平台实操 + 样板课打磨。</div><button class="btn" style="margin-top:10px" onclick="alert(\'演示：报名成功，等待排期。\')">报名下一期</button></div>'+
+    '<div class="card"><h3>线上答疑</h3><div class="hint">每周 1 次，1 学期，录播回看。</div><button class="btn ghost" style="margin-top:10px" onclick="alert(\'演示：已加入答疑群。\')">加入答疑群</button></div></div>'+
+    '<div class="card"><h3>我的培训记录</h3><table><tr><th>项目</th><th>学时</th><th>日期</th><th>状态</th></tr>'+rows+'</table></div>';
+}
+
+/* ============================================================
+   校端
+   ============================================================ */
+function schoolPage(p){
+  if(p==='overview') return schoolOverview();
+  if(p==='classes') return teacherClasses();
+  if(p==='import') return schoolImport();
+  if(p==='schedule') return schoolSchedule();
+  if(p==='train') return schoolTrain();
+  return schoolOverview();
+}
+function schoolOverview(){
+  const classes=DB.classes.map(c=>{
+    const n=DB.students.filter(s=>s.classId===c.id).length;
+    return '<tr><td>'+esc(c.name)+'</td><td>'+n+'</td><td>'+(DB.session&&DB.session.joined?DB.session.joined.length:0)+'</td><td><span class="badge ok">已排课</span></td></tr>';
+  }).join('');
+  return '<h1>学校概览</h1><div class="sub">崇明区实验中学 · 样板校演示</div>'+
+    '<div class="grid g4"><div class="kpi"><div class="v">2/2</div><div class="k">班级开课率</div></div>'+
+    '<div class="kpi"><div class="v">'+DB.submissions.length+'</div><div class="k">作品总数</div></div>'+
+    '<div class="kpi"><div class="v">12</div><div class="k">教师培训学时</div></div>'+
+    '<div class="kpi"><div class="v">'+DB.students.length+'</div><div class="k">学生账号</div></div></div>'+
+    '<div class="card"><h3>班级</h3><table><tr><th>班级</th><th>学生数</th><th>今日进入</th><th>状态</th></tr>'+classes+'</table></div>'+
+    '<div class="card"><h3>跨端数据</h3><div class="hint">查看区级汇总需向「局端」申请，审批通过后临时开放。</div>'+
+    '<button class="btn ghost" style="margin-top:10px" onclick="go(\'doverview\')">尝试查看区级数据（需审批）</button></div>';
+}
+function schoolImport(){
+  return '<h1>师生导入</h1><div class="sub">粘贴学生名单（每行一个姓名），导入五年级(2)班</div>'+
+    '<div class="card"><textarea id="importText" rows="6" placeholder="李小明&#10;王雨桐&#10;…"></textarea>'+
+    '<div class="row" style="margin-top:10px"><button class="btn" onclick="doImport()">导入</button><span class="hint">演示版写入本机数据。</span></div></div>';
+}
+function doImport(){
+  const raw=document.getElementById('importText').value||'';
+  const names=raw.split(/[\n,，、]/).map(s=>s.trim()).filter(Boolean);
+  if(!names.length){ alert('请输入至少一个姓名'); return; }
+  let added=0;
+  names.forEach(n=>{ if(!DB.students.some(s=>s.name===n)){ DB.students.push({id:uid('s'),name:n,classId:'c2',account:'c2-'+String(DB.students.length+1).padStart(2,'0'),pwd:'123456'}); added++; } });
+  log('张校长','导入学生',added+' 名学生');
+  save(); renderApp(); alert('已导入 '+added+' 名学生');
+}
+function schoolSchedule(){
+  const days=['周一','周二','周三','周四','周五'];
+  const rows=days.map((d,i)=>'<tr><td>'+d+'</td><td>'+(i%2===0?'五年级(1)班 · 第 '+(i+1)+' 课':'五年级(2)班 · 第 '+(i+1)+' 课')+'</td><td>王老师</td><td>机房</td></tr>').join('');
+  return '<h1>排课表</h1><div class="sub">每周 1 节 · 机房授课（演示）</div><div class="card"><table><tr><th>星期</th><th>班级 / 课时</th><th>教师</th><th>地点</th></tr>'+rows+'</table></div>';
+}
+function schoolTrain(){
+  const rows=DB.training.map(t=>'<tr><td>'+esc(t.name)+'</td><td>王老师</td><td>'+t.hours+' 学时</td><td>'+esc(t.date)+'</td><td><span class="badge ok">'+esc(t.status)+'</span></td></tr>').join('');
+  return '<h1>培训档案</h1><div class="sub">教师培训学时自动归档（演示）</div><div class="card"><table><tr><th>项目</th><th>教师</th><th>学时</th><th>日期</th><th>状态</th></tr>'+rows+'</table></div>';
+}
+
+/* ============================================================
+   局端
+   ============================================================ */
+function districtPage(p){
+  if(p==='doverview') return districtOverview();
+  if(p==='dexport') return districtExport();
+  return districtOverview();
+}
+function districtSchools(){
+  return [
+    {name:'崇明区实验中学（试点）',open:2,work:DB.submissions.length,cover:12,rate:'100%'},
+    {name:'崇明中学附属小学',open:1,work:18,cover:8,rate:'60%'},
+    {name:'堡镇中心小学',open:1,work:6,cover:4,rate:'40%'},
+    {name:'新河实验学校',open:0,work:0,cover:0,rate:'0%'},
+    {name:'城桥第二小学',open:1,work:12,cover:6,rate:'55%'}
+  ];
+}
+function districtOverview(){
+  const rows=districtSchools().map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+s.open+'</td><td>'+s.work+'</td><td>'+s.cover+' 学时</td><td>'+s.rate+'</td></tr>').join('');
+  return '<h1>全区校情</h1><div class="sub">崇明区 · 试点阶段 · 5 所试点校（演示数据）</div>'+
+    '<div class="grid g4"><div class="kpi"><div class="v">5</div><div class="k">试点校</div></div>'+
+    '<div class="kpi"><div class="v">'+districtSchools().reduce((a,s)=>a+s.work,0)+'</div><div class="k">作品总数</div></div>'+
+    '<div class="kpi"><div class="v">30</div><div class="k">培训学时</div></div>'+
+    '<div class="kpi"><div class="v">80%</div><div class="k">试点校开课率</div></div></div>'+
+    '<div class="card"><h3>各校情况</h3><table><tr><th>学校</th><th>开课班级</th><th>作品数</th><th>培训覆盖</th><th>开课率</th></tr>'+rows+'</table></div>'+
+    '<div class="card"><h3>跨端数据</h3><div class="hint">查看平台租户与计费需向「运营」申请。</div>'+
+    '<button class="btn ghost" style="margin-top:10px" onclick="go(\'tenants\')">尝试查看平台数据（需审批）</button></div>';
+}
+function districtExport(){
+  return '<h1>报表导出</h1><div class="sub">月度 / 学期报表（演示导出 CSV）</div>'+
+    '<div class="card"><h3>导出内容</h3><div class="hint">学校 · 开课班级数 · 作品数 · 培训学时 · 开课率</div>'+
+    '<div class="row" style="margin-top:12px"><button class="btn" onclick="exportCSV()">导出 CSV</button>'+
+    '<button class="btn ghost" onclick="alert(\'演示：PDF 报表将在正式版生成。\')">导出 PDF（正式版）</button></div></div>';
+}
+function exportCSV(){
+  const rows=[['学校','开课班级数','作品数','培训学时','开课率']].concat(districtSchools().map(s=>[s.name,s.open,s.work,s.cover,s.rate]));
+  const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='崇明区AI素养教育试点报表.csv'; a.click();
+  log('陈老师','导出报表','全区试点校汇总 CSV');
+}
+
+/* ============================================================
+   运营后台
+   ============================================================ */
+function operatorPage(p){
+  if(p==='courses') return opCourses();
+  if(p==='reviewqueue') return opAudit();
+  if(p==='tenants') return opTenants();
+  return opCourses();
+}
+function opCourses(){
+  const rows=DB.lessons.map(l=>{
+    const badge=l.open?'ok':'warn', label=l.open?'已发布':'草稿';
+    return '<tr><td>'+l.no+'</td><td>'+esc(l.title)+'</td><td><span class="badge '+badge+'">'+label+'</span></td>'+
+      '<td><button class="btn small ghost" onclick="toggleLesson('+l.no+')">'+(l.open?'下线':'发布')+'</button> '+
+      '<button class="btn small ghost" onclick="editLesson('+l.no+')">编辑标题</button></td></tr>';
+  }).join('');
+  return '<h1>课程内容管理</h1><div class="sub">16 课时/学期 · 内容即产品（演示：发布/下线/改标题）</div>'+
+    '<div class="card"><table><tr><th>课时</th><th>标题</th><th>状态</th><th>操作</th></tr>'+rows+'</table></div>';
+}
+function toggleLesson(no){ const l=DB.lessons.find(x=>x.no===no); if(l){ l.open=!l.open; log('平台运营','课程发布变更','第 '+no+' 课 '+(l.open?'发布':'下线')); save(); renderApp(); } }
+function editLesson(no){ const l=DB.lessons.find(x=>x.no===no); if(!l) return; const t=prompt('新的课时标题：',l.title); if(t){ l.title=t.trim()||l.title; log('平台运营','编辑课时','第 '+no+' 课标题'); save(); renderApp(); } }
+function opAudit(){
+  const rows=DB.submissions.slice(0,10).map(s=>{
+    const st=DB.students.find(x=>x.id===s.studentId);
+    const badge={pending:'warn',approved:'ok',rejected:'red'}[s.status]||'';
+    const label={pending:'待批',approved:'已通过',rejected:'已退回'}[s.status]||s.status;
+    return '<tr><td>'+esc(st?st.name:'')+'</td><td>第 '+s.lessonId+' 课</td><td>'+esc(String(s.text).slice(0,18))+'…</td>'+
+      '<td><span class="badge '+badge+'">'+label+'</span></td>'+
+      '<td><button class="btn small ghost" onclick="auditSub(\''+s.id+'\',\'approved\')">通过</button> '+
+      '<button class="btn small ghost" onclick="auditSub(\''+s.id+'\',\'rejected\')">退回</button></td></tr>';
+  }).join('');
+  return '<h1>审核队列</h1><div class="sub">全平台作品复核（最近 10 条）</div><div class="card"><table><tr><th>学生</th><th>课时</th><th>内容</th><th>状态</th><th>复核</th></tr>'+rows+'</table></div>';
+}
+function auditSub(id,status){
+  const s=DB.submissions.find(x=>x.id===id); if(!s) return;
+  s.status=status; if(status==='rejected') s.score=null;
+  log('平台运营','复核作品',s.id+' → '+status); save(); renderApp();
+}
+function opTenants(){
+  const t=DB.tenant;
+  return '<h1>租户管理</h1><div class="sub">单个学校租户 · 正式版支持区县租户与多校</div>'+
+    '<div class="card"><h3>'+esc(DB.school.name)+'</h3><table>'+
+    '<tr><th>租户类型</th><td>学校（样板校）</td></tr>'+
+    '<tr><th>套餐</th><td>'+esc(t.plan)+'</td></tr>'+
+    '<tr><th>到期时间</th><td>'+esc(t.expire)+'</td></tr>'+
+    '<tr><th>班级 / 学生</th><td>'+DB.classes.length+' 个班 · '+DB.students.length+' 名学生</td></tr></table>'+
+    '<div class="row" style="margin-top:12px"><button class="btn ghost" onclick="alert(\'演示：续费流程待接入。\')">续费</button></div></div>';
+}
+
+/* ============================================================
+   AI 对话（护栏模拟） & 绘画
+   ============================================================ */
+const BLOCKED=['暴力','色情','赌博','毒品','自杀','炸弹','枪支','政治','恐怖'];
+const REDLINE=['作业答案','数学题答案','考试答案','帮我写作业','答案给我'];
+function replyFor(text){
+  const t=text.toLowerCase();
+  if(BLOCKED.some(w=>t.includes(w))) return {sys:true,msg:'这个话题我们先放一放。如果你有困扰，可以私下告诉老师。'};
+  if(REDLINE.some(w=>t.includes(w))) return {sys:true,msg:'写作业答案不在我们这门课里哦。我可以陪你理思路、检查写得清不清楚，但答案要你自己想出来。'};
+  const T={
+    '幻觉':'「幻觉」是 AI 一本正经地编造不真实的内容，比如编一个不存在的书名、把日期说错。遇到重要信息，一定要找可靠来源核对。',
+    '今天几号':'我不太确定今天的日期，也可能记错——这类信息最好看手机日历或问老师，别信我随口说的。',
+    '日期':'我不太确定今天的日期，也可能记错——这类信息最好看手机日历或问老师，别信我随口说的。',
+    '星期':'我不太确定今天是星期几，也可能记错——建议看手机日历或问老师，别信我随口说的。',
+    '作业':'作业我可以陪你理思路、检查写得清不清楚，但答案要你自己想出来，这样才记得住。',
+    '提示词':'好提示词要说清三件事：画什么、什么风格、什么感觉。比如「卡通风格，一只戴眼镜的猫在图书馆看书，暖色调」。',
+    'ai是什么':'AI 是能从大量数据里找规律、帮我们做事的小助手。它会「猜」下一句，所以有时猜得准，有时会瞎编。',
+    '人工智能':'AI 是能从大量数据里找规律、帮我们做事的小助手。它会「猜」下一句，所以有时猜得准，有时会瞎编。',
+    '画':'先描述主体，再加风格和光线，比如「水彩风格，夕阳下的校园，暖黄色」。生成后选一张你最喜欢的，说说为什么。',
+    '视频':'AI 视频就是用文字或图片生成视频。先想清楚：主角是谁、发生什么、镜头怎么动，再让 AI 帮你做。',
+    '安全':'个人信息要保护：姓名、电话、住址、学校都不能告诉 AI；遇到让你不舒服的内容，立刻告诉老师。',
+    '隐私':'个人信息要保护：姓名、电话、住址、学校都不能告诉 AI；遇到让你不舒服的内容，立刻告诉老师。',
+    '真假':'判断真假找三个线索：画面细节是否别扭、文字是否错乱、来源是否可查。',
+    '数字人':'数字人播报 = 输入台词 + 选形象。注意不能模仿别人去造假，那是违规的。'
+  };
+  for(const k in T) if(t.includes(k)) return {sys:false,msg:T[k]};
+  return {sys:false,msg:'这个问题我暂时没法准确回答（不想瞎编～）。你可以换个问法，或者问问老师。我比较擅长：AI 是什么、提示词、AI 画画、安全用网。'};
+}
+function chatKey(){ return state.studentId+'_'+(state.lessonId||1); }
+function getChat(){ DB.chats=DB.chats||{}; DB.chats[chatKey()]=DB.chats[chatKey()]||[]; return DB.chats[chatKey()]; }
+let chatBusy=false;
+function quickAsk(q){ const el=document.getElementById('chatIn'); if(!el) return; el.value=q; askAI(); }
+async function askAI(){
+  if(chatBusy) return;
+  const input=document.getElementById('chatIn'); if(!input) return;
+  const text=(input.value||'').trim(); if(!text) return;
+  const chat=getChat();
+  if(chat.filter(m=>m.role==='user').length>=30){ alert('本课时对话轮次已用完（30 轮）。'); return; }
+  const local=replyFor(text);
+  chat.push({role:'user',text});
+  if(local.sys){ chat.push({role:'ai',text:local.msg,sys:true}); input.value=''; save(); renderChat(); return; }
+  chat.push({role:'ai',text:'小智正在想…'});
+  input.value=''; save(); renderChat();
+  chatBusy=true;
+  try{
+    const history=chat.filter(m=>m.role==='user'||(m.role==='ai'&&!m.sys&&m.text!=='小智正在想…'))
+      .slice(-12).map(m=>({role:m.role==='user'?'user':'assistant',content:m.text}));
+    const ln=state.lessonId||1;
+    const l=DB.lessons.find(x=>x.no===ln)||{};
+    const lessonCtx={no:l.no,title:l.title,objective:l.objective,tasks:(l.tasks||[]).map(t=>t.title)};
+    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,lesson:lessonCtx})});
+    const data=await res.json();
+    if(data&&data.ok&&data.reply){ chat.pop(); chat.push({role:'ai',text:data.reply}); }
+    else { chat.pop(); chat.push({role:'ai',text:local.msg+'（本地模拟）'}); }
+  }catch(e){
+    chat.pop(); chat.push({role:'ai',text:local.msg+'（本地模拟）'});
+  }
+  chatBusy=false; save(); renderApp();
+}
+function renderChat(){
+  const box=document.getElementById('chatBox'); if(!box) return;
+  const chat=getChat();
+  box.innerHTML=chat.length?chat.map((m,i)=>{
+    const cls=m.role==='user'?'user':(m.sys?'sys':'ai');
+    let actions='';
+    if(m.role==='ai'&&!m.sys&&m.text!=='小智正在想…'){
+      actions='<div class="msg-actions"><button onclick="copyMsg('+i+')">复制</button><button onclick="sendToDraw('+i+')">去画图 →</button></div>';
+    }
+    return '<div class="msg '+cls+'">'+esc(m.text)+actions+'</div>';
+  }).join(''):'<div class="hint">你好！我是小智 ✨ 问我：什么是 AI？/ 怎么画一张海报？</div>';
+  box.scrollTop=box.scrollHeight;
+  const left=document.getElementById('chatLeft'); if(left) left.textContent=Math.max(0,30-chat.filter(m=>m.role==='user').length);
+}
+function extractPrompt(text){
+  // 优先取「完整提示词：」后的内容
+  let m=text.match(/完整提示词\s*[:：]\s*[「“"]([^」”"]{6,300})[」”"]/);
+  if(m) return m[1];
+  // 否则取所有引号内容里最长的一条
+  const all=[];
+  const re=/[「“"]([^」”"]{6,300})[」”"]/g;
+  let x;
+  while((x=re.exec(text))!==null) all.push(x[1]);
+  if(all.length) return all.sort((a,b)=>b.length-a.length)[0];
+  return null;
+}
+function copyText(s){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(s).then(()=>toast('已复制')).catch(()=>fallbackCopy(s));
+  } else fallbackCopy(s);
+}
+function fallbackCopy(s){
+  const ta=document.createElement('textarea'); ta.value=s;
+  ta.style.cssText='position:fixed;left:-9999px';
+  document.body.appendChild(ta); ta.select();
+  try{document.execCommand('copy'); toast('已复制');}catch(e){alert('复制失败，请手动选择文字');}
+  document.body.removeChild(ta);
+}
+function copyMsg(idx){
+  const chat=getChat(); const m=chat[idx]; if(!m) return;
+  copyText(extractPrompt(m.text)||m.text);
+}
+function sendToDraw(idx){
+  const chat=getChat(); const m=chat[idx]; if(!m) return;
+  let p=extractPrompt(m.text);
+  if(!p){
+    const lastUser=chat.slice().reverse().find(x=>x.role==='user');
+    p=lastUser?lastUser.text:m.text;
+  }
+  const box=document.getElementById('drawIn');
+  if(!box){ alert('请先把页面滚到魔法画室'); return; }
+  box.value=p; box.focus();
+  scrollToId('drawPanel');
+  box.classList.add('flash'); setTimeout(()=>box.classList.remove('flash'),1300);
+  toast('已填入魔法画室，点「生成 4 张候选图」');
+}
+function toast(msg){
+  let t=document.getElementById('toast');
+  if(!t){
+    t=document.createElement('div'); t.id='toast';
+    t.style.cssText='position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:#0F2B46;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;z-index:999;box-shadow:0 6px 18px rgba(0,0,0,.22);transition:opacity .3s';
+    document.body.appendChild(t);
+  }
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer=setTimeout(()=>{t.style.opacity='0';},2000);
+}
+function wrapText(ctx,text,x,y,maxW,lineH,maxLines){
+  const chars=Array.from(text); let line='',lines=[];
+  for(const ch of chars){
+    if(ctx.measureText(line+ch).width>maxW){ lines.push(line); line=ch; if(lines.length>=maxLines) break; }
+    else line+=ch;
+  }
+  if(line) lines.push(line);
+  lines.slice(0,maxLines).forEach((l,i)=>ctx.fillText(l,x,y+i*lineH));
+}
+function genArt(prompt,seedOffset){
+  const canvas=document.createElement('canvas'); canvas.width=512; canvas.height=512;
+  const ctx=canvas.getContext('2d');
+  let h=2166136261+seedOffset*2654435761;
+  for(const c of prompt) h=((h^c.charCodeAt(0))*16777619)>>>0;
+  const rnd=()=>{ h=(h*1664525+1013904223)>>>0; return h/4294967296; };
+  const palettes=[['#2F6FB3','#8EC5E8'],['#F0A23C','#FFD9A0'],['#8A5CF6','#C9B6FF'],['#2E9E6B','#A9E5C6'],['#D94F4F','#F7B4B4']];
+  const pair=palettes[Math.floor(rnd()*palettes.length)%palettes.length];
+  const g=ctx.createLinearGradient(0,0,512,512); g.addColorStop(0,pair[0]); g.addColorStop(1,'#0F2B46');
+  ctx.fillStyle=g; ctx.fillRect(0,0,512,512);
+  for(let i=0;i<10;i++){ ctx.globalAlpha=.16+rnd()*.28; ctx.fillStyle=i%2?pair[1]:'#fff'; const r=24+rnd()*95; ctx.beginPath(); ctx.arc(rnd()*512,rnd()*512,r,0,Math.PI*2); ctx.fill(); }
+  ctx.globalAlpha=.9; ctx.strokeStyle='#fff'; ctx.lineWidth=2;
+  for(let i=0;i<3;i++){ ctx.beginPath(); ctx.moveTo(rnd()*512,rnd()*512); ctx.lineTo(rnd()*512,rnd()*512); ctx.stroke(); }
+  ctx.globalAlpha=1; ctx.fillStyle='rgba(255,255,255,.92)'; ctx.font='18px "Microsoft YaHei",sans-serif';
+  wrapText(ctx,prompt,20,40,472,26,3);
+  ctx.fillStyle='rgba(255,255,255,.65)'; ctx.font='13px "Microsoft YaHei",sans-serif';
+  ctx.fillText('AI 生成预览（演示）',20,492);
+  return canvas.toDataURL('image/jpeg',.82);
+}
+async function genCandidates(){
+  const prompt=(document.getElementById('drawIn').value||'').trim();
+  if(!prompt){ alert('先描述你想画的东西'); return; }
+  const box=document.getElementById('candBox');
+  box.innerHTML='<div class="hint" style="grid-column:1/-1">大模型正在作画…（AI 插画，4 张并行，约 10–30 秒）</div>';
+  try{
+    const res=await fetch('/api/draw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
+    const data=await res.json();
+    if(data&&data.ok&&data.images&&data.images.length){
+      state.candidates=data.images; state.candidateImg=null;
+      box.innerHTML=data.images.map((src,i)=>'<img src="'+src+'" onclick="pickImg('+i+')" id="cand'+i+'">').join('');
+      return;
+    }
+  }catch(e){}
+  const imgs=[0,1,2,3].map(i=>genArt(prompt,i*97+prompt.length));
+  state.candidates=imgs; state.candidateImg=null;
+  box.innerHTML=imgs.map((src,i)=>'<img src="'+src+'" onclick="pickImg('+i+')" id="cand'+i+'">').join('')+
+    '<div class="hint" style="grid-column:1/-1">当前为「大模型 SVG 插画」；若想生成写实精美图片，请确保 .env 里的文生图账户有余额（或改用智谱 CogView 免费额度）。</div>';
+}
+function pickImg(i){ state.candidateImg=state.candidates[i]; document.querySelectorAll('.cand img').forEach((el,j)=>el.classList.toggle('sel',j===i)); }
+function submitWork(no){
+  const text=(document.getElementById('workText').value||'').trim();
+  if(!text){ alert('先写 50 字左右的说明'); return; }
+  DB.submissions.push({id:uid('sub'),lessonId:no,studentId:state.studentId,text,img:state.candidateImg||null,status:'pending',score:null,comment:'',createdAt:now()});
+  save(); alert('作品已提交，等待老师批阅。'); renderApp();
+}
+
+/* ============================================================
+   图表
+   ============================================================ */
+function drawRadar(canvas,vals){
+  const ctx=canvas.getContext('2d'); const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2,cy=H/2+8,R=Math.min(W,H)/2-58;
+  const labels=['价值观念','知识掌握','技能应用','思维发展']; const n=4; const ang=i=>-Math.PI/2+i*2*Math.PI/n;
+  for(let k=1;k<=4;k++){ ctx.beginPath(); for(let i=0;i<n;i++){ const a=ang(i),r=R*k/4,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a); i?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.closePath(); ctx.strokeStyle='#D8E2EC'; ctx.stroke(); }
+  ctx.strokeStyle='#C7D6E6';
+  for(let i=0;i<n;i++){ const a=ang(i); ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a)); ctx.stroke(); }
+  ctx.beginPath();
+  vals.forEach((v,i)=>{ const a=ang(i),r=R*Math.min(100,Math.max(0,v))/100,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.closePath(); ctx.fillStyle='rgba(47,111,179,.22)'; ctx.fill(); ctx.strokeStyle='#2F6FB3'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='#44566A'; ctx.font='13px "Microsoft YaHei",sans-serif'; ctx.textAlign='center';
+  labels.forEach((l,i)=>{ const a=ang(i),r=R+26; ctx.fillText(l,cx+r*Math.cos(a),cy+r*Math.sin(a)+5); });
+}
+function drawBars(canvas,data){
+  const ctx=canvas.getContext('2d'); const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const padL=44,padB=36,padT=18,innerW=W-padL-20,innerH=H-padB-padT;
+  const max=Math.max.apply(null,data.map(d=>d.value).concat([1]));
+  ctx.strokeStyle='#E3EAF2'; ctx.beginPath(); ctx.moveTo(padL,padT); ctx.lineTo(padL,padT+innerH); ctx.lineTo(W-20,padT+innerH); ctx.stroke();
+  const bw=innerW/data.length*.5;
+  data.forEach((d,i)=>{
+    const x=padL+innerW/data.length*i+(innerW/data.length-bw)/2;
+    const h=innerH*d.value/max;
+    ctx.fillStyle='#2F6FB3'; ctx.fillRect(x,padT+innerH-h,bw,h);
+    ctx.fillStyle='#0F2B46'; ctx.font='12px "Microsoft YaHei",sans-serif'; ctx.textAlign='center';
+    ctx.fillText(String(d.value),x+bw/2,padT+innerH-h-6);
+    ctx.fillStyle='#8A99AA'; ctx.fillText(d.label,x+bw/2,padT+innerH+18);
+  });
+}
+function afterRender(){
+  const r1=document.getElementById('radar');
+  if(r1){
+    const subs=state.role==='student'?mySubs():DB.submissions;
+    const avg=subs.length?subs.filter(s=>s.score).reduce((a,s)=>a+s.score,0)/Math.max(1,subs.filter(s=>s.score).length):0;
+    drawRadar(r1,[70+Math.min(20,subs.length*4),Math.min(95,55+avg*8),60+Math.min(25,subs.length*5),65+Math.min(20,subs.length*3)]);
+  }
+  const b1=document.getElementById('bars');
+  if(b1) drawBars(b1,[{label:'第1课',value:DB.submissions.filter(s=>s.lessonId===1).length},{label:'第2课',value:DB.submissions.filter(s=>s.lessonId===2).length},{label:'待批',value:DB.submissions.filter(s=>s.status==='pending').length}]);
+  renderChat();
+  buildSky();
+}
+function buildSky(){
+  const sky=document.getElementById('sky');
+  if(!sky||state.role!=='student'){ if(sky) sky.innerHTML=''; return; }
+  if(sky.dataset.built) return; sky.dataset.built='1';
+  sky.innerHTML='';
+  const items=['☁️','✨','🌤️','🌙','⭐','🍄','🌳'];
+  for(let i=0;i<10;i++){
+    const s=document.createElement('span');
+    s.textContent=items[i%items.length];
+    s.style.left=(5+Math.random()*90)+'%';
+    s.style.top=(5+Math.random()*85)+'%';
+    s.style.animationDelay=(Math.random()*6)+'s';
+    s.style.fontSize=(22+Math.random()*26)+'px';
+    sky.appendChild(s);
+  }
+}
+function scrollToId(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); }
+
+/* ============================================================
+   启动
+   ============================================================ */
+renderAuth();
+</script>
+</body>
+</html>

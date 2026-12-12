@@ -1,0 +1,14 @@
+# 依赖与构建
+node_modules/
+__pycache__/
+*.pyc
+.build/
+
+# 密钥与本地配置（绝不提交）
+.env
+*.local
+
+# 系统与日志
+.DS_Store
+Thumbs.db
+*.log
